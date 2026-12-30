@@ -1,4 +1,3 @@
-
 package com.jarvis.ai;
 
 import android.app.Activity;
@@ -13,6 +12,7 @@ import android.Manifest;
 import android.widget.*;
 import android.graphics.Color;
 import android.view.Gravity;
+
 import java.util.Locale;
 import java.util.ArrayList;
 
@@ -87,9 +87,16 @@ public class MainActivity extends Activity {
         });
 
         listen.setOnClickListener(v -> startListening());
-        ask.setOnClickListener(v -> reply(input.getText().toString()));
-        youtube.setOnClickListener(v -> openLink("https://www.youtube.com"));
-        whatsapp.setOnClickListener(v -> openLink("https://wa.me/"));
+
+        ask.setOnClickListener(v ->
+                reply(input.getText().toString()));
+
+        youtube.setOnClickListener(v ->
+                openLink("https://www.youtube.com"));
+
+        whatsapp.setOnClickListener(v ->
+                openLink("https://wa.me/"));
+
         camera.setOnClickListener(v -> openCamera());
     }
 
@@ -101,49 +108,74 @@ public class MainActivity extends Activity {
 
         String q = question.toLowerCase(Locale.ROOT).trim();
         boolean tamil = isTamil(question);
+
         String answer;
 
         if (q.isEmpty()) {
-            answer = tamil ? "ஏதாவது சொல்லுங்கள் சார்."
+
+            answer = tamil
+                    ? "ஏதாவது சொல்லுங்கள் சார்."
                     : "Please tell me something, sir.";
 
-        } else if (q.contains("வணக்கம்") || q.contains("hello")
+        } else if (q.contains("வணக்கம்")
+                || q.contains("hello")
                 || q.equals("hi")) {
+
             answer = tamil
                     ? "வணக்கம் சார்! நான் ஜார்விஸ். எப்படி உதவ வேண்டும்?"
                     : "Hello sir! I am JARVIS. How can I help you?";
 
-        } else if (q.contains("எப்படி இருக்க") || q.contains("how are you")) {
+        } else if (q.contains("எப்படி இருக்க")
+                || q.contains("how are you")) {
+
             answer = tamil
                     ? "நான் நன்றாக இருக்கிறேன் சார். நீங்கள் எப்படி இருக்கிறீர்கள்?"
                     : "I am doing great, sir. How are you?";
 
-        } else if (q.contains("உன் பெயர்") || q.contains("your name")
+        } else if (q.contains("உன் பெயர்")
+                || q.contains("your name")
                 || q.contains("who are you")) {
+
             answer = tamil
                     ? "என் பெயர் ஜார்விஸ். நான் உங்கள் தனிப்பட்ட உதவியாளர்."
                     : "My name is JARVIS. I am your personal assistant.";
 
-        } else if (q.contains("யூடியூப்") || q.contains("open youtube")) {
-            answer = tamil ? "யூடியூப் திறக்கிறேன் சார்."
+        } else if (q.contains("யூடியூப்")
+                || q.contains("open youtube")) {
+
+            answer = tamil
+                    ? "யூடியூப் திறக்கிறேன் சார்."
                     : "Opening YouTube, sir.";
+
             openLink("https://www.youtube.com");
 
-        } else if (q.contains("வாட்ஸ்அப்") || q.contains("open whatsapp")) {
-            answer = tamil ? "வாட்ஸ்அப் திறக்கிறேன் சார்."
+        } else if (q.contains("வாட்ஸ்அப்")
+                || q.contains("open whatsapp")) {
+
+            answer = tamil
+                    ? "வாட்ஸ்அப் திறக்கிறேன் சார்."
                     : "Opening WhatsApp, sir.";
+
             openLink("https://wa.me/");
 
-        } else if (q.contains("கேமரா") || q.contains("open camera")) {
-            answer = tamil ? "கேமரா திறக்கிறேன் சார்."
+        } else if (q.contains("கேமரா")
+                || q.contains("open camera")) {
+
+            answer = tamil
+                    ? "கேமரா திறக்கிறேன் சார்."
                     : "Opening camera, sir.";
+
             openCamera();
 
-        } else if (q.contains("நன்றி") || q.contains("thank you")) {
-            answer = tamil ? "உங்களுக்கு உதவியதில் மகிழ்ச்சி சார்."
+        } else if (q.contains("நன்றி")
+                || q.contains("thank you")) {
+
+            answer = tamil
+                    ? "உங்களுக்கு உதவியதில் மகிழ்ச்சி சார்."
                     : "You are welcome, sir.";
 
         } else {
+
             answer = tamil
                     ? "மன்னிக்கவும் சார். இந்தக் கேள்விக்கு இன்னும் பதில் கற்றுக்கொள்ளவில்லை."
                     : "Sorry sir, I am still learning. Please try another command.";
@@ -152,6 +184,7 @@ public class MainActivity extends Activity {
         status.setText(answer);
 
         if (voiceReady && voice != null) {
+
             Locale language = tamil
                     ? new Locale("ta", "IN")
                     : new Locale("en", "IN");
@@ -160,17 +193,27 @@ public class MainActivity extends Activity {
 
             if (result == TextToSpeech.LANG_MISSING_DATA
                     || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                status.setText(answer + "\nTamil or English voice data unavailable.");
+
+                status.setText(answer +
+                        "\nVoice data unavailable.");
+
                 return;
             }
 
-            voice.speak(answer, TextToSpeech.QUEUE_FLUSH, null, "JARVIS");
+            voice.speak(
+                    answer,
+                    TextToSpeech.QUEUE_FLUSH,
+                    null,
+                    "JARVIS"
+            );
         }
     }
 
     private void openLink(String url) {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            startActivity(
+                    new Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            );
         } catch (Exception e) {
             status.setText("Unable to open app.");
         }
@@ -178,7 +221,9 @@ public class MainActivity extends Activity {
 
     private void openCamera() {
         try {
-            startActivity(new Intent(MediaStore.ACTION_IMAGE_CAPTURE));
+            startActivity(
+                    new Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+            );
         } catch (Exception e) {
             status.setText("Camera is not available.");
         }
@@ -188,20 +233,29 @@ public class MainActivity extends Activity {
 
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
+
             requestPermissions(
                     new String[]{Manifest.permission.RECORD_AUDIO},
-                    AUDIO_PERMISSION);
+                    AUDIO_PERMISSION
+            );
+
             return;
         }
 
         try {
-            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            Intent intent = new Intent(
+                    RecognizerIntent.ACTION_RECOGNIZE_SPEECH
+            );
+
             intent.putExtra(
                     RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+            );
+
             intent.putExtra(
                     RecognizerIntent.EXTRA_PROMPT,
-                    "Speak Tamil or English to JARVIS");
+                    "Speak Tamil or English to JARVIS"
+            );
 
             startActivityForResult(intent, SPEECH_REQUEST);
 
@@ -211,14 +265,21 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    protected void onActivityResult(
+            int requestCode,
+            int resultCode,
+            Intent data) {
+
         super.onActivityResult(requestCode, resultCode, data);
 
         if (requestCode == SPEECH_REQUEST
-                && resultCode == RESULT_OK && data != null) {
+                && resultCode == RESULT_OK
+                && data != null) {
 
             ArrayList<String> results =
-                    data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                    data.getStringArrayListExtra(
+                            RecognizerIntent.EXTRA_RESULTS
+                    );
 
             if (results != null && !results.isEmpty()) {
                 input.setText(results.get(0));
@@ -229,26 +290,31 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(
-            int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+            int requestCode,
+            String[] permissions,
+            int[] grantResults) {
+
+        super.onRequestPermissionsResult(
+                requestCode,
+                permissions,
+                grantResults
+        );
 
         if (requestCode == AUDIO_PERMISSION
                 && grantResults.length > 0
                 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+
             startListening();
         }
     }
 
     @Override
     protected void onDestroy() {
+
         if (voice != null) {
             voice.shutdown();
         }
+
         super.onDestroy();
     }
 }
-
-
-
-
-        
