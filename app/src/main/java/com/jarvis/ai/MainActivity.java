@@ -32,8 +32,8 @@ public class MainActivity extends Activity {
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setGravity(Gravity.CENTER);
-        layout.setPadding(25,25,25,25);
-        layout.setBackgroundColor(Color.rgb(5,12,28));
+        layout.setPadding(25, 25, 25, 25);
+        layout.setBackgroundColor(Color.rgb(5, 12, 28));
 
         TextView title = new TextView(this);
         title.setText("J.A.R.V.I.S");
@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
         input.setHintTextColor(Color.GRAY);
 
         Button listen = new Button(this);
-        listen.setText("🎤 TALK TO JARVIS");
+        listen.setText("TALK TO JARVIS");
 
         Button ask = new Button(this);
         ask.setText("ASK JARVIS");
@@ -104,60 +104,37 @@ public class MainActivity extends Activity {
 
         if (q.isEmpty()) {
             answer = "Please tell me something.";
-        }
-        else if (q.contains("open youtube")) {
+        } else if (q.contains("open youtube")) {
             answer = "Opening YouTube.";
             openLink("https://www.youtube.com");
-        }
-        else if (q.contains("open whatsapp")) {
+        } else if (q.contains("open whatsapp")) {
             answer = "Opening WhatsApp.";
             openLink("https://wa.me/");
-        }
-        else if (q.contains("open camera")) {
+        } else if (q.contains("open camera")) {
             answer = "Opening camera.";
             openCamera();
-        }
-        else if (q.contains("hello") || q.contains("hi")
+        } else if (q.contains("hello") || q.contains("hi")
                 || q.contains("வணக்கம்")) {
             answer = "Hello sir! I am JARVIS. How can I help you?";
-        }
-        else if (q.contains("your name") || q.contains("who are you")) {
+        } else if (q.contains("your name")
+                || q.contains("who are you")) {
             answer = "I am JARVIS, your personal assistant.";
-        }
-        else if (q.contains("how are you")) {
+        } else if (q.contains("how are you")) {
             answer = "I am doing great, sir. Ready to help you.";
-        }
-        else if (q.contains("thank")) {
-            answer = "You are welcome, sir.";
-        }
-        else if (q.contains("time")) {
-            answer = "The time is " +
-                    java.text.DateFormat.getTimeInstance()
-                    .format(new java.util.Date());
-        }
-        else if (q.contains("உன் பெயர்")) {
-            answer = "என் பெயர் JARVIS. நான் உங்கள் உதவியாளர்.";
-        }
-        else if (q.contains("நன்றி")) {
-            answer = "மகிழ்ச்சி! உங்களுக்கு உதவ எப்போதும் தயாராக இருக்கிறேன்.";
-        }
-        else {
-            answer = "I am listening, sir. More AI features are coming.";
+        } else {
+            answer = "I am listening, sir. Please tell me more.";
         }
 
         status.setText(answer);
 
         if (voice != null) {
-            voice.speak(answer,
-                    TextToSpeech.QUEUE_FLUSH,
-                    null, "jarvis_reply");
+            voice.speak(answer, TextToSpeech.QUEUE_FLUSH, null, "JARVIS");
         }
     }
 
     private void openLink(String url) {
         try {
-            Intent intent = new Intent(
-                    Intent.ACTION_VIEW, Uri.parse(url));
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             startActivity(intent);
         } catch (Exception e) {
             status.setText("Unable to open this app.");
@@ -178,24 +155,30 @@ public class MainActivity extends Activity {
 
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
+
             requestPermissions(
                     new String[]{Manifest.permission.RECORD_AUDIO},
                     AUDIO_PERMISSION);
             return;
         }
 
-        Intent intent = new Intent(
-                RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        try {
+            Intent intent = new Intent(
+                    RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
 
-        intent.putExtra(
-                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(
+                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
 
-        intent.putExtra(
-                RecognizerIntent.EXTRA_PROMPT,
-                "Speak to JARVIS");
+            intent.putExtra(
+                    RecognizerIntent.EXTRA_PROMPT,
+                    "Speak to JARVIS");
 
-        startActivityForResult(intent, SPEECH_REQUEST);
+            startActivityForResult(intent, SPEECH_REQUEST);
+
+        } catch (Exception e) {
+            status.setText("Speech recognition is unavailable.");
+        }
     }
 
     @Override
@@ -241,3 +224,5 @@ public class MainActivity extends Activity {
     }
 }
 
+
+        
