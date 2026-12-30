@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
     private TextToSpeech voice;
     private EditText input;
     private TextView status;
+    private boolean voiceReady = false;
 
     private static final int SPEECH_REQUEST = 100;
     private static final int AUDIO_PERMISSION = 101;
@@ -46,7 +47,7 @@ public class MainActivity extends Activity {
         status.setTextSize(18);
 
         input = new EditText(this);
-        input.setHint("Speak Tamil or English");
+        input.setHint("Type Tamil or English");
         input.setTextColor(Color.WHITE);
         input.setHintTextColor(Color.GRAY);
 
@@ -78,6 +79,7 @@ public class MainActivity extends Activity {
 
         voice = new TextToSpeech(this, result -> {
             if (result == TextToSpeech.SUCCESS) {
+                voiceReady = true;
                 status.setText("JARVIS Ready!");
             } else {
                 status.setText("Voice engine unavailable");
@@ -85,35 +87,20 @@ public class MainActivity extends Activity {
         });
 
         listen.setOnClickListener(v -> startListening());
-
-        ask.setOnClickListener(v ->
-                reply(input.getText().toString()));
-
-        youtube.setOnClickListener(v ->
-                openLink("https://www.youtube.com"));
-
-        whatsapp.setOnClickListener(v ->
-                openLink("https://wa.me/"));
-
+        ask.setOnClickListener(v -> reply(input.getText().toString()));
+        youtube.setOnClickListener(v -> openLink("https://www.youtube.com"));
+        whatsapp.setOnClickListener(v -> openLink("https://wa.me/"));
         camera.setOnClickListener(v -> openCamera());
     }
 
     private boolean isTamil(String text) {
-        for (int i = 0; i < text.length(); ) {
-            int cp = text.codePointAt(i);
-            if (cp >= 0x0B80 && cp <= 0x0BFF) {
-                return true;
-            }
-            i += Character.charCount(cp);
-        }
-        return false;
+        return text.matches("(?s).*[\u0B80-\u0BFF].*");
     }
 
     private void reply(String question) {
 
-        String q = question.toLowerCase().trim();
+        String q = question.toLowerCase(Locale.ROOT).trim();
         boolean tamil = isTamil(question);
-
         String answer;
 
         if (q.isEmpty()) {
@@ -158,13 +145,13 @@ public class MainActivity extends Activity {
 
         } else {
             answer = tamil
-                    ? "மன்னிக்கவும் சார். எனக்கு இன்னும் கற்றுக்கொடுக்க வேண்டும். மீண்டும் கேளுங்கள்."
+                    ? "மன்னிக்கவும் சார். இந்தக் கேள்விக்கு இன்னும் பதில் கற்றுக்கொள்ளவில்லை."
                     : "Sorry sir, I am still learning. Please try another command.";
         }
 
         status.setText(answer);
 
-        if (voice != null) {
+        if (voiceReady && voice != null) {
             Locale language = tamil
                     ? new Locale("ta", "IN")
                     : new Locale("en", "IN");
@@ -173,12 +160,11 @@ public class MainActivity extends Activity {
 
             if (result == TextToSpeech.LANG_MISSING_DATA
                     || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                status.setText(answer + "\nTamil voice unavailable. Check voice data.");
+                status.setText(answer + "\nTamil or English voice data unavailable.");
                 return;
             }
 
-            voice.speak(answer, TextToSpeech.QUEUE_FLUSH,
-                    null, "JARVIS");
+            voice.speak(answer, TextToSpeech.QUEUE_FLUSH, null, "JARVIS");
         }
     }
 
@@ -199,6 +185,7 @@ public class MainActivity extends Activity {
     }
 
     private void startListening() {
+
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(
@@ -208,13 +195,10 @@ public class MainActivity extends Activity {
         }
 
         try {
-            Intent intent = new Intent(
-                    RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             intent.putExtra(
                     RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                     RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-
             intent.putExtra(
                     RecognizerIntent.EXTRA_PROMPT,
                     "Speak Tamil or English to JARVIS");
@@ -227,16 +211,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onActivityResult(int requestCode,
-            int resultCode, Intent data) {
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
         if (requestCode == SPEECH_REQUEST
                 && resultCode == RESULT_OK && data != null) {
 
             ArrayList<String> results =
-                    data.getStringArrayListExtra(
-                            RecognizerIntent.EXTRA_RESULTS);
+                    data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
 
             if (results != null && !results.isEmpty()) {
                 input.setText(results.get(0));
@@ -246,10 +228,9 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode,
-            String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(
-                requestCode, permissions, grantResults);
+    public void onRequestPermissionsResult(
+            int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 
         if (requestCode == AUDIO_PERMISSION
                 && grantResults.length > 0
@@ -266,7 +247,6 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 }
-
 
 
 
