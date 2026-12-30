@@ -15,6 +15,8 @@ import android.view.Gravity;
 
 import java.util.Locale;
 import java.util.ArrayList;
+import com.google.mlkit.nl.languageid.LanguageIdentification;
+import com.google.mlkit.nl.languageid.LanguageIdentifier;
 
 public class MainActivity extends Activity {
 
