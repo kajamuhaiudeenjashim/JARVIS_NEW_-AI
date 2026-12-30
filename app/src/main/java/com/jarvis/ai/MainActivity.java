@@ -1,3 +1,4 @@
+
 package com.jarvis.ai;
 
 import android.app.Activity;
@@ -38,7 +39,7 @@ public class MainActivity extends Activity {
         title.setTextColor(Color.CYAN);
 
         status = new TextView(this);
-        status.setText("JARVIS is ready!");
+        status.setText("JARVIS AI is ready!");
         status.setTextColor(Color.WHITE);
         status.setTextSize(18);
 
@@ -50,58 +51,100 @@ public class MainActivity extends Activity {
         Button listen = new Button(this);
         listen.setText("🎤 TALK TO JARVIS");
 
-        Button speak = new Button(this);
-        speak.setText("🔊 JARVIS SPEAK");
+        Button ask = new Button(this);
+        ask.setText("ASK JARVIS");
 
         layout.addView(title);
         layout.addView(status);
         layout.addView(input);
         layout.addView(listen);
-        layout.addView(speak);
+        layout.addView(ask);
 
         setContentView(layout);
 
         voice = new TextToSpeech(this, result -> {
             if (result == TextToSpeech.SUCCESS) {
-                voice.setLanguage(Locale.UK);
+                voice.setLanguage(new Locale("en", "IN"));
                 status.setText("JARVIS Ready!");
             }
         });
 
         listen.setOnClickListener(v -> startListening());
 
-        speak.setOnClickListener(v -> {
-            String message = input.getText().toString();
-            if (!message.isEmpty()) {
-                voice.speak(message,
-                    TextToSpeech.QUEUE_FLUSH, null, "jarvis");
-            }
+        ask.setOnClickListener(v -> {
+            String question = input.getText().toString();
+            reply(question);
         });
     }
 
+    private void reply(String question) {
+
+        String q = question.toLowerCase().trim();
+        String answer;
+
+        if (q.isEmpty()) {
+            answer = "Please tell me something.";
+        }
+        else if (q.contains("hello") || q.contains("hi")
+                || q.contains("வணக்கம்")) {
+            answer = "Hello sir! I am JARVIS. How can I help you?";
+        }
+        else if (q.contains("your name") || q.contains("who are you")) {
+            answer = "I am JARVIS, your personal assistant.";
+        }
+        else if (q.contains("how are you")) {
+            answer = "I am doing great, sir. Ready to help you.";
+        }
+        else if (q.contains("thank")) {
+            answer = "You are welcome, sir.";
+        }
+        else if (q.contains("time")) {
+            answer = "The time is " +
+                    java.text.DateFormat.getTimeInstance()
+                    .format(new java.util.Date());
+        }
+        else if (q.contains("உன் பெயர்")) {
+            answer = "என் பெயர் JARVIS. நான் உங்கள் உதவியாளர்.";
+        }
+        else if (q.contains("வணக்கம்")) {
+            answer = "வணக்கம்! நான் JARVIS. உங்களுக்கு எப்படி உதவ வேண்டும்?";
+        }
+        else if (q.contains("நன்றி")) {
+            answer = "மகிழ்ச்சி! உங்களுக்கு உதவ எப்போதும் தயாராக இருக்கிறேன்.";
+        }
+        else {
+            answer = "I am listening, sir. This feature will be improved with AI connection.";
+        }
+
+        status.setText(answer);
+
+        if (voice != null) {
+            voice.speak(answer,
+                    TextToSpeech.QUEUE_FLUSH,
+                    null, "jarvis_reply");
+        }
+    }
+
     private void startListening() {
+
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(
-                new String[]{Manifest.permission.RECORD_AUDIO},
-                AUDIO_PERMISSION
-            );
+                    new String[]{Manifest.permission.RECORD_AUDIO},
+                    AUDIO_PERMISSION);
             return;
         }
 
         Intent intent = new Intent(
-            RecognizerIntent.ACTION_RECOGNIZE_SPEECH
-        );
+                RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
 
         intent.putExtra(
-            RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
-        );
+                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
 
         intent.putExtra(
-            RecognizerIntent.EXTRA_PROMPT,
-            "Speak to JARVIS"
-        );
+                RecognizerIntent.EXTRA_PROMPT,
+                "Speak to JARVIS");
 
         startActivityForResult(intent, SPEECH_REQUEST);
     }
@@ -109,19 +152,19 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode,
             int resultCode, Intent data) {
+
         super.onActivityResult(requestCode, resultCode, data);
 
         if (requestCode == SPEECH_REQUEST
                 && resultCode == RESULT_OK && data != null) {
 
             ArrayList<String> results =
-                data.getStringArrayListExtra(
-                    RecognizerIntent.EXTRA_RESULTS
-                );
+                    data.getStringArrayListExtra(
+                            RecognizerIntent.EXTRA_RESULTS);
 
             if (results != null && !results.isEmpty()) {
                 input.setText(results.get(0));
-                status.setText("I heard you!");
+                reply(results.get(0));
             }
         }
     }
@@ -129,9 +172,9 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode,
             String[] permissions, int[] grantResults) {
+
         super.onRequestPermissionsResult(
-            requestCode, permissions, grantResults
-        );
+                requestCode, permissions, grantResults);
 
         if (requestCode == AUDIO_PERMISSION
                 && grantResults.length > 0
@@ -142,7 +185,9 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (voice != null) voice.shutdown();
+        if (voice != null) {
+            voice.shutdown();
+        }
         super.onDestroy();
     }
 }
