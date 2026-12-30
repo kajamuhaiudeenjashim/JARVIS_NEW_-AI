@@ -99,11 +99,6 @@ public class MainActivity extends Activity {
         );
 
         intent.putExtra(
-            RecognizerIntent.EXTRA_LANGUAGE_DETECTION_ALLOWED,
-            true
-        );
-
-        intent.putExtra(
             RecognizerIntent.EXTRA_PROMPT,
             "Speak to JARVIS"
         );
