@@ -21,7 +21,6 @@ public class MainActivity extends Activity {
     private TextToSpeech voice;
     private EditText input;
     private TextView status;
-    private boolean tamilMode = false;
 
     private static final int SPEECH_REQUEST = 100;
     private static final int AUDIO_PERMISSION = 101;
@@ -47,12 +46,12 @@ public class MainActivity extends Activity {
         status.setTextSize(18);
 
         input = new EditText(this);
-        input.setHint("தமிழ் அல்லது English-ல் பேசுங்கள்");
+        input.setHint("Speak Tamil or English");
         input.setTextColor(Color.WHITE);
         input.setHintTextColor(Color.GRAY);
 
         Button listen = new Button(this);
-        listen.setText("🎤 TALK TO JARVIS");
+        listen.setText("TALK TO JARVIS");
 
         Button ask = new Button(this);
         ask.setText("ASK JARVIS");
@@ -79,7 +78,7 @@ public class MainActivity extends Activity {
 
         voice = new TextToSpeech(this, result -> {
             if (result == TextToSpeech.SUCCESS) {
-                voice.setLanguage(new Locale("ta", "IN"));
+                voice.setLanguage(new Locale("en", "IN"));
                 status.setText("JARVIS Ready!");
             }
         });
@@ -101,52 +100,88 @@ public class MainActivity extends Activity {
     private void reply(String question) {
 
         String q = question.toLowerCase().trim();
+        boolean tamil = question.matches("(?s).*[\u0B80-\u0BFF].*");
+
         String answer;
 
         if (q.isEmpty()) {
-            answer = "ஏதாவது சொல்லுங்கள் சார்.";
-        } else if (q.contains("hello") || q.contains("hi")
+            answer = tamil ? "ஏதாவது சொல்லுங்கள் சார்."
+                    : "Please tell me something, sir.";
+
+        } else if (q.contains("hello") || q.equals("hi")
                 || q.contains("வணக்கம்")) {
-            answer = "வணக்கம் சார்! நான் ஜார்விஸ். உங்களுக்கு என்ன உதவி வேண்டும்?";
+            answer = tamil
+                    ? "வணக்கம் சார்! நான் ஜார்விஸ். எப்படி உதவ வேண்டும்?"
+                    : "Hello sir! I am JARVIS. How can I help you?";
+
         } else if (q.contains("how are you")
                 || q.contains("எப்படி இருக்க")) {
-            answer = "நான் நன்றாக இருக்கிறேன் சார். நீங்கள் எப்படி இருக்கிறீர்கள்?";
+            answer = tamil
+                    ? "நான் நன்றாக இருக்கிறேன் சார். நீங்கள் எப்படி இருக்கிறீர்கள்?"
+                    : "I am doing great, sir. How are you?";
+
         } else if (q.contains("your name")
                 || q.contains("who are you")
                 || q.contains("உன் பெயர்")) {
-            answer = "என் பெயர் ஜார்விஸ். நான் உங்கள் தனிப்பட்ட உதவியாளர்.";
+            answer = tamil
+                    ? "என் பெயர் ஜார்விஸ். நான் உங்கள் தனிப்பட்ட உதவியாளர்."
+                    : "My name is JARVIS. I am your personal assistant.";
+
         } else if (q.contains("open youtube")
                 || q.contains("யூடியூப்")) {
-            answer = "யூடியூப் திறக்கிறேன் சார்.";
+            answer = tamil ? "யூடியூப் திறக்கிறேன் சார்."
+                    : "Opening YouTube, sir.";
             openLink("https://www.youtube.com");
+
         } else if (q.contains("open whatsapp")
                 || q.contains("வாட்ஸ்அப்")) {
-            answer = "வாட்ஸ்அப் திறக்கிறேன் சார்.";
+            answer = tamil ? "வாட்ஸ்அப் திறக்கிறேன் சார்."
+                    : "Opening WhatsApp, sir.";
             openLink("https://wa.me/");
+
         } else if (q.contains("open camera")
                 || q.contains("கேமரா")) {
-            answer = "கேமரா திறக்கிறேன் சார்.";
+            answer = tamil ? "கேமரா திறக்கிறேன் சார்."
+                    : "Opening camera, sir.";
             openCamera();
-        } else if (q.contains("நன்றி")) {
-            answer = "உங்களை மகிழ்விப்பதில் சந்தோஷம் சார்.";
+
+        } else if (q.contains("thank you")
+                || q.contains("நன்றி")) {
+            answer = tamil ? "உங்களுக்கு உதவியதில் மகிழ்ச்சி சார்."
+                    : "You are welcome, sir.";
+
         } else {
-            answer = "மன்னிக்கவும் சார். இன்னும் கற்றுக்கொண்டு இருக்கிறேன். மீண்டும் சொல்லுங்கள்.";
+            answer = tamil
+                    ? "மன்னிக்கவும் சார். மீண்டும் சொல்லுங்கள்."
+                    : "Sorry sir, I am still learning. Please try another command.";
         }
 
         status.setText(answer);
 
         if (voice != null) {
-            voice.setLanguage(new Locale("ta", "IN"));
-            voice.speak(answer, TextToSpeech.QUEUE_FLUSH, null, "JARVIS");
+            Locale language = tamil
+                    ? new Locale("ta", "IN")
+                    : new Locale("en", "IN");
+
+            int result = voice.setLanguage(language);
+
+            if (result == TextToSpeech.LANG_MISSING_DATA
+                    || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                voice.setLanguage(Locale.getDefault());
+            }
+
+            voice.speak(answer, TextToSpeech.QUEUE_FLUSH,
+                    null, "JARVIS");
         }
     }
 
     private void openLink(String url) {
         try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            Intent intent = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse(url));
             startActivity(intent);
         } catch (Exception e) {
-            status.setText("App திறக்க முடியவில்லை.");
+            status.setText("Unable to open app.");
         }
     }
 
@@ -156,7 +191,7 @@ public class MainActivity extends Activity {
                     new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
             startActivity(intent);
         } catch (Exception e) {
-            status.setText("கேமரா கிடைக்கவில்லை.");
+            status.setText("Camera is not available.");
         }
     }
 
@@ -164,7 +199,6 @@ public class MainActivity extends Activity {
 
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
-
             requestPermissions(
                     new String[]{Manifest.permission.RECORD_AUDIO},
                     AUDIO_PERMISSION);
@@ -180,17 +214,21 @@ public class MainActivity extends Activity {
                     RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
 
             intent.putExtra(
-                    RecognizerIntent.EXTRA_LANGUAGE,
-                    "ta-IN");
+                    "android.speech.extra.LANGUAGE_DETECTION_ALLOWED",
+                    true);
+
+            intent.putExtra(
+                    "android.speech.extra.LANGUAGE_SWITCH_ALLOWED",
+                    true);
 
             intent.putExtra(
                     RecognizerIntent.EXTRA_PROMPT,
-                    "ஜார்விஸிடம் பேசுங்கள்");
+                    "Speak Tamil or English to JARVIS");
 
             startActivityForResult(intent, SPEECH_REQUEST);
 
         } catch (Exception e) {
-            status.setText("குரல் வசதி கிடைக்கவில்லை.");
+            status.setText("Speech recognition unavailable.");
         }
     }
 
@@ -236,6 +274,7 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 }
+
 
 
 
