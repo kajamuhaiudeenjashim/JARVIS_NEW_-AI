@@ -4,6 +4,8 @@ package com.jarvis.ai;
 import android.app.Activity;
 import android.os.Bundle;
 import android.content.Intent;
+import android.net.Uri;
+import android.provider.MediaStore;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
 import android.content.pm.PackageManager;
@@ -54,11 +56,23 @@ public class MainActivity extends Activity {
         Button ask = new Button(this);
         ask.setText("ASK JARVIS");
 
+        Button youtube = new Button(this);
+        youtube.setText("OPEN YOUTUBE");
+
+        Button whatsapp = new Button(this);
+        whatsapp.setText("OPEN WHATSAPP");
+
+        Button camera = new Button(this);
+        camera.setText("OPEN CAMERA");
+
         layout.addView(title);
         layout.addView(status);
         layout.addView(input);
         layout.addView(listen);
         layout.addView(ask);
+        layout.addView(youtube);
+        layout.addView(whatsapp);
+        layout.addView(camera);
 
         setContentView(layout);
 
@@ -71,10 +85,16 @@ public class MainActivity extends Activity {
 
         listen.setOnClickListener(v -> startListening());
 
-        ask.setOnClickListener(v -> {
-            String question = input.getText().toString();
-            reply(question);
-        });
+        ask.setOnClickListener(v ->
+                reply(input.getText().toString()));
+
+        youtube.setOnClickListener(v ->
+                openLink("https://www.youtube.com"));
+
+        whatsapp.setOnClickListener(v ->
+                openLink("https://wa.me/"));
+
+        camera.setOnClickListener(v -> openCamera());
     }
 
     private void reply(String question) {
@@ -84,6 +104,18 @@ public class MainActivity extends Activity {
 
         if (q.isEmpty()) {
             answer = "Please tell me something.";
+        }
+        else if (q.contains("open youtube")) {
+            answer = "Opening YouTube.";
+            openLink("https://www.youtube.com");
+        }
+        else if (q.contains("open whatsapp")) {
+            answer = "Opening WhatsApp.";
+            openLink("https://wa.me/");
+        }
+        else if (q.contains("open camera")) {
+            answer = "Opening camera.";
+            openCamera();
         }
         else if (q.contains("hello") || q.contains("hi")
                 || q.contains("வணக்கம்")) {
@@ -106,14 +138,11 @@ public class MainActivity extends Activity {
         else if (q.contains("உன் பெயர்")) {
             answer = "என் பெயர் JARVIS. நான் உங்கள் உதவியாளர்.";
         }
-        else if (q.contains("வணக்கம்")) {
-            answer = "வணக்கம்! நான் JARVIS. உங்களுக்கு எப்படி உதவ வேண்டும்?";
-        }
         else if (q.contains("நன்றி")) {
             answer = "மகிழ்ச்சி! உங்களுக்கு உதவ எப்போதும் தயாராக இருக்கிறேன்.";
         }
         else {
-            answer = "I am listening, sir. This feature will be improved with AI connection.";
+            answer = "I am listening, sir. More AI features are coming.";
         }
 
         status.setText(answer);
@@ -122,6 +151,26 @@ public class MainActivity extends Activity {
             voice.speak(answer,
                     TextToSpeech.QUEUE_FLUSH,
                     null, "jarvis_reply");
+        }
+    }
+
+    private void openLink(String url) {
+        try {
+            Intent intent = new Intent(
+                    Intent.ACTION_VIEW, Uri.parse(url));
+            startActivity(intent);
+        } catch (Exception e) {
+            status.setText("Unable to open this app.");
+        }
+    }
+
+    private void openCamera() {
+        try {
+            Intent intent =
+                    new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            startActivity(intent);
+        } catch (Exception e) {
+            status.setText("Camera is not available.");
         }
     }
 
@@ -191,3 +240,4 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 }
+
